@@ -1,0 +1,12 @@
+node_modules
+dist
+data
+.git
+.vscode
+.agents
+.codex
+.aws
+.env
+.env.*
+!.env.example
+*.log

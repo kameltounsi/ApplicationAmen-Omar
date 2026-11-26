@@ -1,0 +1,20 @@
+name: inventaire-it
+
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    init: true
+    ports:
+      - "${APP_PORT:-3001}:3001"
+    environment:
+      NODE_ENV: production
+      PORT: "3001"
+      APP_ORIGIN: "${APP_ORIGIN:-http://localhost:3001}"
+      COOKIE_SECURE: "${COOKIE_SECURE:-false}"
+      INVENTORY_DB_PATH: /app/data/inventory.db
+    volumes:
+      - inventory-data:/app/data
+
+volumes:
+  inventory-data:
