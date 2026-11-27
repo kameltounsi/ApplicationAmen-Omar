@@ -24,7 +24,7 @@ Le serveur écoute sur le port `3001` par défaut et sert les fichiers compilés
 
 ## Démarrage avec Docker
 
-Prérequis : Docker Desktop démarré en mode conteneurs Linux. Placez-vous dans le dossier contenant `compose.yaml` et `Dockerfile`, puis lancez :
+Prérequis : Docker Engine avec le plugin Docker Compose sur Linux, ou Docker Desktop démarré en mode conteneurs Linux sur Windows. Placez-vous dans le dossier contenant `compose.yaml` et `Dockerfile`, puis lancez :
 
 ```powershell
 docker compose up -d --build
@@ -60,6 +60,43 @@ docker compose stop app
 docker compose cp app:/app/data/inventory.db ./inventory-backup.db
 docker compose start app
 ```
+
+### Déploiement sur une VM Linux existante
+
+Le seul port publié par cette application est `3001` par défaut. Le projet Compose `inventaire-it` utilise son propre réseau et son propre volume SQLite ; aucun port MySQL ou PostgreSQL n'est nécessaire.
+
+Avant le démarrage, vérifiez sur la VM les ports des conteneurs et des autres services :
+
+```bash
+docker ps --format 'table {{.Names}}\t{{.Ports}}'
+sudo ss -ltnp 'sport = :3001'
+```
+
+Si `ss` affiche un processus en écoute sur `3001`, choisissez un autre port libre et vérifiez-le de la même façon. Depuis le dossier de cette application (distinct des autres projets), préparez la configuration :
+
+```bash
+cp .env.example .env
+nano .env
+```
+
+Exemple de configuration, en remplaçant `192.168.1.100` par l'adresse IP réelle de la VM :
+
+```dotenv
+APP_PORT=3001
+APP_ORIGIN=http://192.168.1.100:3001
+COOKIE_SECURE=false
+```
+
+Puis démarrez et vérifiez :
+
+```bash
+docker compose config --quiet
+docker compose up -d --build
+docker compose ps
+curl -f http://localhost:3001/api/session
+```
+
+Accès depuis les autres postes : `http://192.168.1.100:3001`. Si vous choisissez un autre port, modifiez à la fois `APP_PORT`, le port dans `APP_ORIGIN` et l'adresse de test. Le port interne du conteneur reste `3001`. Autorisez le port choisi dans le pare-feu de la VM si nécessaire.
 
 ## Données et accès
 

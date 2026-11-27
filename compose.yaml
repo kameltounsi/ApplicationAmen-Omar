@@ -10,7 +10,7 @@ services:
     environment:
       NODE_ENV: production
       PORT: "3001"
-      APP_ORIGIN: "${APP_ORIGIN:-http://localhost:3001}"
+      APP_ORIGIN: "${APP_ORIGIN:-http://192.168.0.116:3001}"
       COOKIE_SECURE: "${COOKIE_SECURE:-false}"
       INVENTORY_DB_PATH: /app/data/inventory.db
     volumes:
